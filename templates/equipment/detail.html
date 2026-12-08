@@ -10,7 +10,11 @@
       <h1>{{ equipment.name }}</h1>
       {% include "equipment/_status.html" with equipment=equipment only %}
     </div>
-    <a class="button button-primary" href="{% url 'equipment_edit' equipment.pk %}">Редактировать</a>
+    <div class="detail-actions">
+      <a class="button button-primary" href="{% url 'equipment_status' equipment.pk %}">{% if equipment.status == "broken" %}Отметить исправным{% else %}Отметить неисправность{% endif %}</a>
+      <a class="button button-secondary" href="{% url 'equipment_edit' equipment.pk %}">Редактировать</a>
+      <a class="button button-secondary" href="{% url 'equipment_label' equipment.pk %}">QR-этикетка</a>
+    </div>
   </header>
 
   <div class="detail-grid">
@@ -47,8 +51,11 @@
       {% for change in changes %}
         <li>
           <time datetime="{{ change.changed_at|date:'c' }}">{{ change.changed_at|date:"d.m.Y H:i" }}</time>
-          <span>{% if change.previous_status %}{{ change.get_previous_status_display }} →{% else %}Начальное состояние —{% endif %}
-            <strong class="history-{{ change.new_status }}">{{ change.get_new_status_display }}</strong></span>
+          <div class="history-entry">
+            <span>{% if change.previous_status %}{{ change.get_previous_status_display }} →{% else %}Начальное состояние —{% endif %}
+              <strong class="history-{{ change.new_status }}">{{ change.get_new_status_display }}</strong></span>
+            {% if change.comment %}<p class="issue-comment">{{ change.comment }}</p>{% endif %}
+          </div>
         </li>
       {% empty %}
         <li>Записей пока нет.</li>

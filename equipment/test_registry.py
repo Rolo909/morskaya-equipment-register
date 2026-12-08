@@ -83,7 +83,7 @@ class RegistryTests(TestCase):
     def test_pagination_keeps_search_and_all_filters(self):
         first = add_equipment("001", name="Насос & фильтр", status=EquipmentStatus.BROKEN)
         for number in range(2, 27):
-            add_equipment(f"{number:03d}", name="Насос & фильтр", status=EquipmentStatus.BROKEN)
+            newest = add_equipment(f"{number:03d}", name="Насос & фильтр", status=EquipmentStatus.BROKEN)
         add_equipment("027", name="Насос & фильтр")
         criteria = {
             "q": "НАСОС &", "status": "broken",
@@ -96,7 +96,8 @@ class RegistryTests(TestCase):
 
         self.assertEqual(len(first_page.context["page"]), 25)
         self.assertContains(first_page, next_url.replace("&", "&amp;"))
-        self.assertEqual(list(second_page.context["page"]), [first])
+        self.assertEqual(first_page.context["page"][0], first)
+        self.assertEqual(list(second_page.context["page"]), [newest])
         self.assertContains(second_page, "Страница 2 из 2")
 
     def test_no_matches_has_dedicated_feedback_and_reset_action(self):

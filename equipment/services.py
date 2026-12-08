@@ -10,11 +10,7 @@ def save_equipment(equipment, *, revision, new_photos, remove_photo_ids):
     previous_status = ""
     if equipment.pk:
         current = Equipment.objects.get(pk=equipment.pk)
-        if revision != current.version:
-            raise ValidationError(
-                "Карточка уже изменилась. Откройте актуальную версию и повторите правки.",
-                code="stale_equipment",
-            )
+        _check_revision(current, revision)
         previous_status = current.status
         remaining = current.photos.exclude(pk__in=remove_photo_ids).count()
         if remaining + len(new_photos) > MAX_PHOTOS:
@@ -37,8 +33,33 @@ def save_equipment(equipment, *, revision, new_photos, remove_photo_ids):
         EquipmentPhoto.objects.bulk_create(
             [EquipmentPhoto(equipment=equipment, image=image) for image in new_photos]
         )
+    _record_transition(equipment, previous_status)
+    return equipment
+
+
+@transaction.atomic
+def update_equipment_status(pk, *, revision, status, comment):
+    equipment = Equipment.objects.get(pk=pk)
+    _check_revision(equipment, revision)
+    if equipment.status != status:
+        previous_status = equipment.status
+        equipment.status = status
+        equipment.version += 1
+        equipment.save(update_fields=["status", "version", "updated_at"])
+        _record_transition(equipment, previous_status, comment)
+
+
+def _check_revision(equipment, revision):
+    if revision != equipment.version:
+        raise ValidationError(
+            "Карточка уже изменилась. Откройте актуальную версию и повторите правки.",
+            code="stale_equipment",
+        )
+
+
+def _record_transition(equipment, previous_status, comment=""):
     if previous_status != equipment.status:
         StatusChange.objects.create(
-            equipment=equipment, previous_status=previous_status, new_status=equipment.status
+            equipment=equipment, previous_status=previous_status,
+            new_status=equipment.status, comment=comment,
         )
-    return equipment

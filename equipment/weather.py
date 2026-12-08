@@ -66,6 +66,9 @@ def _parse_current(data):
 
 def _current_response():
     temperature, valid_at, interval = _fetch_current()
+    last_good = cache.get(_LAST_GOOD_KEY)
+    if last_good is not None and valid_at < last_good[1]:
+        raise ValueError("Current temperature timestamp is older than the last reading")
     cache.set(_LAST_GOOD_KEY, (temperature, valid_at), int(MAX_STALE_AGE.total_seconds()))
     age = (timezone.now() - valid_at).total_seconds()
     until_next_step = max(RETRY_TTL, interval - int(age))

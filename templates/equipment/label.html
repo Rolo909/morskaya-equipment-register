@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}QR-этикетка для {{ equipment.inventory_number }} · Станция Морская{% endblock %}
+
+{% block content %}
+  <div class="editor label-page">
+    <div class="label-controls">
+      <a class="back-link" href="{% url 'equipment_detail' equipment.pk %}"><span aria-hidden="true">←</span> К карточке</a>
+      <header class="page-heading">
+        <h1>QR-этикетка</h1>
+        <button class="button button-primary" type="button" data-print-label hidden>Печать</button>
+      </header>
+    </div>
+
+    <figure class="equipment-label" aria-label="Этикетка оборудования">
+      <img src="{% url 'equipment_qr' equipment.pk %}" width="152" height="152" alt="QR-код для открытия карточки оборудования">
+      <figcaption>
+        <strong class="inventory-id">{{ equipment.inventory_number }}</strong>
+        <span>{{ equipment.name }}</span>
+      </figcaption>
+    </figure>
+
+    <div class="label-controls label-notes">
+      {% if loopback_link %}
+        <p>Эта ссылка открывается на компьютере с реестром. Для сканирования с телефона задайте адрес приложения в локальной сети и распечатайте этикетку заново.</p>
+      {% endif %}
+      <p><a href="{{ card_link }}">Открыть адрес на этикетке</a></p>
+      <p><a href="{% url 'equipment_qr' equipment.pk %}" download="equipment-{{ equipment.pk }}-qr.png">Скачать QR-код (PNG)</a></p>
+    </div>
+  </div>
+{% endblock %}

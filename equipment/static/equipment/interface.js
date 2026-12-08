@@ -59,3 +59,13 @@ if (weather) {
     if (document.visibilityState === "visible") loadWeather();
   });
 }
+
+
+const printButton = document.querySelector("[data-print-label]");
+if (printButton) {
+  const qrImage = document.querySelector(".equipment-label img");
+  const showPrint = () => { printButton.hidden = false; };
+  if (qrImage.complete && qrImage.naturalWidth) showPrint();
+  else qrImage.addEventListener("load", showPrint, {once: true});
+  printButton.addEventListener("click", () => window.print());
+}

@@ -6,7 +6,7 @@
 
 {% block content %}
   <header class="page-heading">
-    <h1>Реестр оборудования</h1>
+    <h1>{% if issue_queue %}Открытые неисправности{% else %}Реестр оборудования{% endif %}</h1>
     <a class="button button-primary" href="{% url 'equipment_create' %}">
       <span class="add-icon" aria-hidden="true">+</span> Добавить оборудование
     </a>
@@ -16,7 +16,10 @@
     <dl>
       <div class="summary-total"><dt>Всего</dt><dd>{{ summary.total }}</dd></div>
       <div class="summary-working"><dt>Исправно</dt><dd>{{ summary.working }}</dd></div>
-      <div class="summary-broken"><dt>Неисправно</dt><dd>{{ summary.broken }}</dd></div>
+      <div class="summary-broken">
+        <dt><a href="{% url 'home' %}?status=broken" aria-label="Неисправно — открыть очередь">Неисправно</a></dt>
+        <dd>{{ summary.broken }}</dd>
+      </div>
     </dl>
   </section>
 
@@ -42,7 +45,7 @@
     </div>
 
     {% if page.object_list %}
-      <table class="equipment-table" role="table" aria-label="Оборудование">
+      <table class="equipment-table{% if issue_queue %} queue-table{% endif %}" role="table" aria-label="Оборудование">
         <thead role="rowgroup">
           <tr role="row">
             <th scope="col" role="columnheader">Оборудование</th>
@@ -50,6 +53,7 @@
             <th scope="col" role="columnheader">Инвентарный №</th>
             <th scope="col" role="columnheader">Местонахождение</th>
             <th scope="col" role="columnheader">Ответственный</th>
+            {% if issue_queue %}<th scope="col" role="columnheader">Открытая неисправность</th>{% endif %}
           </tr>
         </thead>
         <tbody role="rowgroup">
@@ -74,6 +78,19 @@
                 <span class="mobile-label" aria-hidden="true">Ответственный</span>
                 {{ equipment.responsible }}
               </td>
+              {% if issue_queue %}
+                <td class="issue-cell" role="cell">
+                  {% if equipment.issue_started_at %}
+                    <time datetime="{{ equipment.issue_started_at|date:'c' }}">{{ equipment.issue_started_at|date:"d.m.Y H:i" }}</time>
+                    <span class="issue-age muted">{% if equipment.issue_started_at > recent_issue_cutoff %}Только что{% else %}{{ equipment.issue_started_at|timesince }} в очереди{% endif %}</span>
+                  {% else %}
+                    <span class="muted">Дата отметки неизвестна</span>
+                  {% endif %}
+                  {% if equipment.issue_comment %}
+                    <p class="issue-comment">{{ equipment.issue_comment }}</p>
+                  {% endif %}
+                </td>
+              {% endif %}
             </tr>
           {% endfor %}
         </tbody>
@@ -89,6 +106,8 @@
           {% endif %}
         </nav>
       {% endif %}
+    {% elif issue_queue and not summary.broken %}
+      <p class="empty-state">Открытых неисправностей нет.</p>
     {% elif summary.total %}
       <p class="empty-state">По заданным условиям ничего не найдено.</p>
     {% else %}

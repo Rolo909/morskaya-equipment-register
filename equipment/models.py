@@ -38,6 +38,7 @@ class StatusChange(models.Model):
     previous_status = models.CharField(max_length=7, choices=EquipmentStatus.choices, blank=True)
     new_status = models.CharField(max_length=7, choices=EquipmentStatus.choices)
     changed_at = models.DateTimeField(auto_now_add=True)
+    comment = models.CharField("Комментарий", max_length=300, blank=True)
 
     class Meta:
         ordering = ["-changed_at", "-pk"]

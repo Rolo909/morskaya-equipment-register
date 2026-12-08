@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action_label }} · Станция Морская{% endblock %}
+
+{% block content %}
+  <div class="editor">
+    <a class="back-link" href="{% url 'equipment_detail' equipment.pk %}"><span aria-hidden="true">←</span> К карточке</a>
+    <header class="page-heading detail-heading">
+      <div>
+        <p class="record-number"><span>Инвентарный №</span> <strong class="inventory-id">{{ equipment.inventory_number }}</strong></p>
+        <h1>{{ action_label }}</h1>
+        <p class="status-subtitle">{{ equipment.name }}</p>
+      </div>
+    </header>
+
+    <form class="editor-form" method="post">
+      {% csrf_token %}
+      {% if form.errors %}
+        <section class="form-feedback" tabindex="-1" aria-labelledby="feedback-title">
+          <h2 id="feedback-title">Не удалось изменить состояние</h2>
+          {{ form.non_field_errors }}
+          {% for field in form.hidden_fields %}{{ field.errors }}{% endfor %}
+        </section>
+      {% endif %}
+      {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+      <div class="panel form-section">
+        {% include "equipment/_field.html" with field=form.comment only %}
+      </div>
+      <div class="editor-actions">
+        <button class="button button-primary" type="submit">{{ action_label }}</button>
+        <a class="button button-secondary" href="{% url 'equipment_detail' equipment.pk %}">Отмена</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

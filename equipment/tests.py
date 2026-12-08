@@ -159,3 +159,14 @@ class EquipmentCardTests(TestCase):
 
         self.assertTrue(response.context["form"].has_error("remove_photos", "invalid_choice"))
         self.assertTrue(other_equipment.photos.filter(pk=foreign_photo_id).exists())
+
+    def test_edit_page_shows_current_values_and_version(self):
+        equipment = self.create_equipment()
+
+        response = self.client.get(reverse("equipment_edit", args=[equipment.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        form = response.context["form"]
+        self.assertEqual(form["inventory_number"].value(), equipment.inventory_number)
+        self.assertEqual(form["status"].value(), equipment.status)
+        self.assertEqual(form["revision"].value(), equipment.version)

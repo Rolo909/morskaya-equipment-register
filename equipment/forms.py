@@ -74,3 +74,13 @@ class RegistryFilterForm(forms.Form):
                 ("", empty_label),
                 *((value, value) for value in sorted(values, key=str.casefold)),
             ]
+
+
+class QuickStatusForm(forms.Form):
+    revision = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+    status = forms.ChoiceField(choices=EquipmentStatus.choices, widget=forms.HiddenInput)
+    comment = forms.CharField(
+        label="Комментарий (необязательно)", max_length=300, required=False,
+        help_text="До 300 символов.",
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
