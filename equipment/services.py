@@ -26,6 +26,10 @@ def save_equipment(equipment, *, revision, new_photos, remove_photo_ids):
     if duplicates.exclude(pk=equipment.pk).exists():
         raise ValidationError({"inventory_number": "Этот инвентарный номер уже используется."})
 
+    equipment.search_text = "\n".join((
+        equipment.name, equipment.model, equipment.inventory_number,
+        equipment.location, equipment.responsible,
+    )).casefold()
     equipment.save()
     if remove_photo_ids:
         equipment.photos.filter(pk__in=remove_photo_ids).delete()

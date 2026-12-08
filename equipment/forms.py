@@ -1,7 +1,7 @@
 from django import forms
 
 from .images import MAX_PHOTO_MB, MAX_PHOTOS, prepare_photo
-from .models import Equipment, EquipmentPhoto
+from .models import Equipment, EquipmentPhoto, EquipmentStatus
 
 
 class MultiplePhotoInput(forms.ClearableFileInput):
@@ -46,3 +46,25 @@ class EquipmentForm(forms.ModelForm):
         else:
             del self.fields["remove_photos"]
             del self.fields["revision"]
+
+
+class RegistryFilterForm(forms.Form):
+    q = forms.CharField(label="Поиск", max_length=160, required=False, widget=forms.SearchInput)
+    status = forms.ChoiceField(
+        label="Состояние", choices=[("", "Все состояния"), *EquipmentStatus.choices],
+        required=False,
+    )
+    location = forms.ChoiceField(label="Местонахождение", required=False)
+    responsible = forms.ChoiceField(label="Ответственный", required=False)
+
+    def __init__(self, data, *, equipment):
+        super().__init__(data)
+        for field, empty_label in (
+            ("location", "Все местонахождения"),
+            ("responsible", "Все ответственные"),
+        ):
+            values = equipment.order_by(field).values_list(field, flat=True).distinct()
+            self.fields[field].choices = [
+                ("", empty_label),
+                *((value, value) for value in sorted(values, key=str.casefold)),
+            ]

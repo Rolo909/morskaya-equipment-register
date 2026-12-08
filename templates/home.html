@@ -3,12 +3,68 @@
 {% block content %}
   <h1>Реестр оборудования</h1>
   <p><a href="{% url 'equipment_create' %}">Добавить оборудование</a></p>
-  {% if equipment_list %}
-    <ul>
-      {% for equipment in equipment_list %}
-        <li><a href="{% url 'equipment_detail' equipment.pk %}">{{ equipment.name }}</a> · {{ equipment.inventory_number }}</li>
-      {% endfor %}
-    </ul>
+
+  <section aria-label="Сводка по реестру">
+    <dl>
+      <div><dt>Всего</dt><dd>{{ summary.total }}</dd></div>
+      <div><dt>Исправно</dt><dd>{{ summary.working }}</dd></div>
+      <div><dt>Неисправно</dt><dd>{{ summary.broken }}</dd></div>
+    </dl>
+  </section>
+
+  <form method="get" action="{% url 'home' %}" role="search" aria-label="Поиск и фильтры реестра">
+    {% for field in filters %}
+      <div>
+        {{ field.label_tag }}
+        {{ field.errors }}
+        {{ field }}
+      </div>
+    {% endfor %}
+    <button type="submit">Применить</button>
+    <a href="{% url 'home' %}">Сбросить фильтры</a>
+  </form>
+
+  <p>Найдено: {{ page.paginator.count }}</p>
+  {% if page.object_list %}
+    <table aria-label="Оборудование">
+      <thead>
+        <tr>
+          <th scope="col">Оборудование</th>
+          <th scope="col">Инвентарный номер</th>
+          <th scope="col">Местонахождение</th>
+          <th scope="col">Ответственный</th>
+          <th scope="col">Состояние</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for equipment in page %}
+          <tr>
+            <th scope="row">
+              <a href="{% url 'equipment_detail' equipment.pk %}">{{ equipment.name }}</a>
+              <br>{{ equipment.model }}
+            </th>
+            <td>{{ equipment.inventory_number }}</td>
+            <td>{{ equipment.location }}</td>
+            <td>{{ equipment.responsible }}</td>
+            <td>{{ equipment.get_status_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if page.has_other_pages %}
+      <nav aria-label="Страницы реестра">
+        {% if page.has_previous %}
+          <a href="{% querystring page=page.previous_page_number %}">Назад</a>
+        {% endif %}
+        <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+          <a href="{% querystring page=page.next_page_number %}">Далее</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% elif summary.total %}
+    <p>По заданным условиям ничего не найдено.</p>
   {% else %}
     <p>Добавьте первое оборудование.</p>
   {% endif %}

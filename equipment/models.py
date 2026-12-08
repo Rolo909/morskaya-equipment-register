@@ -14,6 +14,7 @@ class Equipment(models.Model):
     inventory_number_key = models.CharField(max_length=240, unique=True, editable=False)
     responsible = models.CharField("Ответственный сотрудник", max_length=160)
     status = models.CharField("Состояние", max_length=7, choices=EquipmentStatus.choices)
+    search_text = models.TextField(blank=True, editable=False)
     version = models.PositiveIntegerField(default=1, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

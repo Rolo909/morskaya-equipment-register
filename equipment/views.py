@@ -5,13 +5,13 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from .forms import EquipmentForm
 from .models import Equipment, EquipmentPhoto
+from .registry import registry_context
 from .services import save_equipment
 
 
 @require_safe
 def home(request):
-    equipment_list = Equipment.objects.only("name", "inventory_number").order_by("-pk")
-    return render(request, "home.html", {"equipment_list": equipment_list})
+    return render(request, "home.html", registry_context(request.GET))
 
 
 @require_safe
