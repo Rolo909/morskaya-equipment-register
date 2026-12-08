@@ -2,4 +2,14 @@
 
 {% block content %}
   <h1>Реестр оборудования</h1>
+  <p><a href="{% url 'equipment_create' %}">Добавить оборудование</a></p>
+  {% if equipment_list %}
+    <ul>
+      {% for equipment in equipment_list %}
+        <li><a href="{% url 'equipment_detail' equipment.pk %}">{{ equipment.name }}</a> · {{ equipment.inventory_number }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Добавьте первое оборудование.</p>
+  {% endif %}
 {% endblock %}

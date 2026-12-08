@@ -1,7 +1,12 @@
 from django.urls import path
-from django.views.generic import TemplateView
+
+from equipment import views
 
 
 urlpatterns = [
-    path("", TemplateView.as_view(template_name="home.html"), name="home"),
+    path("", views.home, name="home"),
+    path("equipment/new/", views.equipment_form, name="equipment_create"),
+    path("equipment/<int:pk>/", views.equipment_detail, name="equipment_detail"),
+    path("equipment/<int:pk>/edit/", views.equipment_form, name="equipment_edit"),
+    path("equipment/photos/<int:pk>/", views.equipment_photo, name="equipment_photo"),
 ]

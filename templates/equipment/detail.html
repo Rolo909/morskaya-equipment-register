@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ equipment.name }} · Станция Морская{% endblock %}
+
+{% block content %}
+  <a href="{% url 'home' %}">К реестру</a>
+  <h1>{{ equipment.name }}</h1>
+  <p><a href="{% url 'equipment_edit' equipment.pk %}">Редактировать</a></p>
+
+  <dl>
+    <dt>Модель</dt><dd>{{ equipment.model }}</dd>
+    <dt>Местонахождение</dt><dd>{{ equipment.location }}</dd>
+    <dt>Инвентарный номер</dt><dd>{{ equipment.inventory_number }}</dd>
+    <dt>Ответственный сотрудник</dt><dd>{{ equipment.responsible }}</dd>
+    <dt>Состояние</dt><dd>{{ equipment.get_status_display }}</dd>
+  </dl>
+
+  <section>
+    <h2>Фотографии</h2>
+    {% for photo in photos %}
+      <a href="{% url 'equipment_photo' photo.pk %}">
+        <img src="{% url 'equipment_photo' photo.pk %}" width="240" loading="lazy"
+             alt="{{ equipment.name }}, фото {{ forloop.counter }}">
+      </a>
+    {% empty %}
+      <p>Фотографии ещё не добавлены.</p>
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2>История состояния</h2>
+    <ol>
+      {% for change in changes %}
+        <li>
+          <time datetime="{{ change.changed_at|date:'c' }}">{{ change.changed_at|date:"d.m.Y H:i" }}</time>
+          ·
+          {% if change.previous_status %}{{ change.get_previous_status_display }} →{% else %}Начальное состояние —{% endif %}
+          {{ change.get_new_status_display }}
+        </li>
+      {% empty %}
+        <li>Записей пока нет.</li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endblock %}

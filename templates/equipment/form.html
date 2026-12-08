@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>{% if editing %}Редактировать оборудование{% else %}Добавить оборудование{% endif %}</h1>
+  {% if reselect_photos %}
+    <p>Чтобы добавить фотографии, выберите их повторно перед сохранением.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form.hidden_fields %}
+      {{ field.errors }}
+      {{ field }}
+    {% endfor %}
+    {% for field in form.visible_fields %}
+      {% if field.name == "remove_photos" %}
+        {% if field.field.queryset or field.errors %}
+          <fieldset>
+            <legend>{{ field.label }}</legend>
+            {{ field.errors }}
+            {% for option in field %}
+              <p>
+                <img src="{% url 'equipment_photo' option.data.value %}" width="120" loading="lazy" alt="{{ option.choice_label }}">
+                {{ option.tag }}
+                <label for="{{ option.id_for_label }}">Убрать {{ option.choice_label|lower }}</label>
+              </p>
+            {% endfor %}
+          </fieldset>
+        {% endif %}
+      {% else %}
+        <div>
+          {{ field.label_tag }}
+          {{ field.errors }}
+          {{ field }}
+          {% if field.help_text %}<p id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <p>
+      <button type="submit">Сохранить</button>
+      {% if editing %}
+        <a href="{% url 'equipment_detail' equipment_id %}">К карточке</a>
+      {% else %}
+        <a href="{% url 'home' %}">К реестру</a>
+      {% endif %}
+    </p>
+  </form>
+{% endblock %}
