@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .forms import EquipmentForm, QuickStatusForm
@@ -11,6 +12,7 @@ from .services import save_equipment, update_equipment_status
 from .weather import get_weather
 
 
+@never_cache
 @require_safe
 def home(request):
     return render(request, "home.html", registry_context(request.GET))
@@ -23,6 +25,7 @@ def rostov_weather(request):
     return response
 
 
+@never_cache
 @require_safe
 def equipment_detail(request, pk):
     equipment = get_object_or_404(Equipment, pk=pk)
@@ -33,6 +36,7 @@ def equipment_detail(request, pk):
     })
 
 
+@never_cache
 @require_http_methods(["GET", "POST"])
 def equipment_form(request, pk=None):
     equipment = get_object_or_404(Equipment, pk=pk) if pk is not None else None
@@ -74,6 +78,7 @@ def equipment_photo(request, pk):
     return response
 
 
+@never_cache
 @require_http_methods(["GET", "POST"])
 def equipment_status(request, pk):
     equipment = get_object_or_404(Equipment, pk=pk)
@@ -109,6 +114,7 @@ def equipment_status(request, pk):
     }, status=status_code)
 
 
+@never_cache
 @require_safe
 def equipment_label(request, pk):
     equipment = get_object_or_404(Equipment.objects.only("name", "inventory_number"), pk=pk)

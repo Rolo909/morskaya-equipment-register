@@ -403,8 +403,6 @@ input::file-selector-button {
 .weather-value { font-weight: 700; font-variant-numeric: tabular-nums; }
 .weather-meta { color: #d3e1d7; font-size: .75rem; }
 .weather-meta[hidden] { display: none; }
-.weather-meta a { color: inherit; }
-.weather-meta a:focus-visible { outline-color: #f7f6f0; }
 
 @media (width <= 34rem) {
   .masthead-inner:has(.weather) { column-gap: 12px; }
@@ -477,4 +475,39 @@ input::file-selector-button {
     font-size: 10pt;
     break-inside: avoid;
   }
+}
+
+
+.masthead-tools, .account-menu {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  min-width: 0;
+}
+
+.masthead-tools:empty { display: none; }
+.account-menu { font-size: .875rem; }
+.account-name { overflow-wrap: anywhere; }
+.account-menu button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #aebfb4;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.account-menu button:hover { background: #245247; }
+.account-menu button:focus-visible { outline-color: #f7f6f0; }
+
+.account-login { max-width: 28rem; margin-inline: auto; }
+.account-login form { display: grid; gap: 14px; }
+.account-login .button { justify-self: start; }
+
+.site-footer {
+  padding-block: 12px 20px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .875rem;
 }

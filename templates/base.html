@@ -17,11 +17,22 @@
         <img src="{% static 'equipment/mark.png' %}" width="30" height="30" alt="">
         <span>Станция Морская</span>
       </a>
-      {% block masthead_aside %}{% endblock %}
+      <div class="masthead-tools">
+        {% block masthead_aside %}{% endblock %}
+        {% url 'logout' as logout_url %}
+        {% if logout_url and request.user.is_authenticated %}
+          <form class="account-menu" method="post" action="{{ logout_url }}">
+            {% csrf_token %}
+            <span class="account-name">{{ request.user.get_username }}</span>
+            <button type="submit">Выйти</button>
+          </form>
+        {% endif %}
+      </div>
     </div>
   </header>
   <main class="shell site-main" id="content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
+  {% block footer %}{% endblock %}
 </body>
 </html>

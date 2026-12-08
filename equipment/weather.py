@@ -96,6 +96,9 @@ def _format_weather(status, temperature, valid_at):
 
 
 def get_weather():
+    if settings.EQUIPMENT_TEAM_MODE and not settings.OPEN_METEO_API_KEY:
+        return {"status": "unavailable"}
+
     cached = cache.get(_RESPONSE_KEY)
     if cached is not None:
         return cached
