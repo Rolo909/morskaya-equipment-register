@@ -1,3 +1,4 @@
+from os import getenv
 from pathlib import Path
 
 
@@ -47,3 +48,5 @@ USE_TZ = True
 STATIC_URL = "/static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+
+OPEN_METEO_API_KEY = getenv("OPEN_METEO_API_KEY", "")

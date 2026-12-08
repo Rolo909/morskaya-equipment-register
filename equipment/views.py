@@ -1,5 +1,5 @@
 from django.core.exceptions import ValidationError
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
@@ -7,11 +7,19 @@ from .forms import EquipmentForm
 from .models import Equipment, EquipmentPhoto
 from .registry import registry_context
 from .services import save_equipment
+from .weather import get_weather
 
 
 @require_safe
 def home(request):
     return render(request, "home.html", registry_context(request.GET))
+
+
+@require_safe
+def rostov_weather(request):
+    response = JsonResponse(get_weather())
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 @require_safe

@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
+{% block masthead_aside %}
+  {% include "equipment/_weather.html" %}
+{% endblock %}
+
 {% block content %}
   <header class="page-heading">
     <h1>Реестр оборудования</h1>

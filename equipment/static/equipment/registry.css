@@ -389,3 +389,24 @@ input::file-selector-button {
   .gallery { grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); }
   .history-list li { grid-template-columns: 1fr; }
 }
+
+
+.weather { min-width: 0; padding-block: 8px; }
+.weather-reading, .weather-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.weather-reading { font-size: .875rem; }
+.weather-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.weather-meta { color: #d3e1d7; font-size: .75rem; }
+.weather-meta[hidden] { display: none; }
+.weather-meta a { color: inherit; }
+.weather-meta a:focus-visible { outline-color: #f7f6f0; }
+
+@media (width <= 34rem) {
+  .masthead-inner:has(.weather) { column-gap: 12px; }
+  .weather-reading, .weather-meta { justify-content: flex-start; }
+}
