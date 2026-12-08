@@ -20,6 +20,9 @@ class PhotoField(forms.FileField):
 
 
 class EquipmentForm(forms.ModelForm):
+    status = forms.ChoiceField(
+        label="Состояние", choices=EquipmentStatus.choices, widget=forms.RadioSelect,
+    )
     photos = PhotoField(
         label="Добавить фотографии",
         required=False,
@@ -49,7 +52,10 @@ class EquipmentForm(forms.ModelForm):
 
 
 class RegistryFilterForm(forms.Form):
-    q = forms.CharField(label="Поиск", max_length=160, required=False, widget=forms.SearchInput)
+    q = forms.CharField(
+        label="Поиск", max_length=160, required=False,
+        widget=forms.SearchInput(attrs={"placeholder": "Название, модель или номер"}),
+    )
     status = forms.ChoiceField(
         label="Состояние", choices=[("", "Все состояния"), *EquipmentStatus.choices],
         required=False,

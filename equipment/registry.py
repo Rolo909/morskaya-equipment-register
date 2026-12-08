@@ -27,6 +27,7 @@ def registry_context(query):
     return {
         "summary": summary,
         "filters": filters,
+        "active_filter_count": len(criteria),
         "page": Paginator(matches.defer("search_text").order_by("-pk"), PAGE_SIZE).get_page(
             query.get("page")
         ),

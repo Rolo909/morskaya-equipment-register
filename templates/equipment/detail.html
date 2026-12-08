@@ -3,39 +3,52 @@
 {% block title %}{{ equipment.name }} · Станция Морская{% endblock %}
 
 {% block content %}
-  <a href="{% url 'home' %}">К реестру</a>
-  <h1>{{ equipment.name }}</h1>
-  <p><a href="{% url 'equipment_edit' equipment.pk %}">Редактировать</a></p>
+  <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> К реестру</a>
+  <header class="page-heading detail-heading">
+    <div>
+      <p class="record-number"><span>Инвентарный №</span> <strong class="inventory-id">{{ equipment.inventory_number }}</strong></p>
+      <h1>{{ equipment.name }}</h1>
+      {% include "equipment/_status.html" with equipment=equipment only %}
+    </div>
+    <a class="button button-primary" href="{% url 'equipment_edit' equipment.pk %}">Редактировать</a>
+  </header>
 
-  <dl>
-    <dt>Модель</dt><dd>{{ equipment.model }}</dd>
-    <dt>Местонахождение</dt><dd>{{ equipment.location }}</dd>
-    <dt>Инвентарный номер</dt><dd>{{ equipment.inventory_number }}</dd>
-    <dt>Ответственный сотрудник</dt><dd>{{ equipment.responsible }}</dd>
-    <dt>Состояние</dt><dd>{{ equipment.get_status_display }}</dd>
-  </dl>
+  <div class="detail-grid">
+    <section class="panel detail-panel">
+      <h2>Сведения</h2>
+      <dl class="facts">
+        <div><dt>Модель</dt><dd>{{ equipment.model }}</dd></div>
+        <div><dt>Местонахождение</dt><dd>{{ equipment.location }}</dd></div>
+        <div><dt>Ответственный сотрудник</dt><dd>{{ equipment.responsible }}</dd></div>
+      </dl>
+    </section>
+    <section class="panel detail-panel">
+      <h2>Фотографии</h2>
+      {% if photos %}
+        <ul class="gallery">
+          {% for photo in photos %}
+            <li>
+              <a href="{% url 'equipment_photo' photo.pk %}">
+                <img src="{% url 'equipment_photo' photo.pk %}" loading="lazy"
+                     alt="{{ equipment.name }}, фото {{ forloop.counter }}">
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Фотографии ещё не добавлены.</p>
+      {% endif %}
+    </section>
+  </div>
 
-  <section>
-    <h2>Фотографии</h2>
-    {% for photo in photos %}
-      <a href="{% url 'equipment_photo' photo.pk %}">
-        <img src="{% url 'equipment_photo' photo.pk %}" width="240" loading="lazy"
-             alt="{{ equipment.name }}, фото {{ forloop.counter }}">
-      </a>
-    {% empty %}
-      <p>Фотографии ещё не добавлены.</p>
-    {% endfor %}
-  </section>
-
-  <section>
+  <section class="panel history-panel">
     <h2>История состояния</h2>
-    <ol>
+    <ol class="history-list">
       {% for change in changes %}
         <li>
           <time datetime="{{ change.changed_at|date:'c' }}">{{ change.changed_at|date:"d.m.Y H:i" }}</time>
-          ·
-          {% if change.previous_status %}{{ change.get_previous_status_display }} →{% else %}Начальное состояние —{% endif %}
-          {{ change.get_new_status_display }}
+          <span>{% if change.previous_status %}{{ change.get_previous_status_display }} →{% else %}Начальное состояние —{% endif %}
+            <strong class="history-{{ change.new_status }}">{{ change.get_new_status_display }}</strong></span>
         </li>
       {% empty %}
         <li>Записей пока нет.</li>

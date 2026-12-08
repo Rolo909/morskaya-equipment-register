@@ -1,71 +1,94 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>Реестр оборудования</h1>
-  <p><a href="{% url 'equipment_create' %}">Добавить оборудование</a></p>
+  <header class="page-heading">
+    <h1>Реестр оборудования</h1>
+    <a class="button button-primary" href="{% url 'equipment_create' %}">
+      <span class="add-icon" aria-hidden="true">+</span> Добавить оборудование
+    </a>
+  </header>
 
-  <section aria-label="Сводка по реестру">
+  <section class="summary" aria-label="Сводка по реестру">
     <dl>
-      <div><dt>Всего</dt><dd>{{ summary.total }}</dd></div>
-      <div><dt>Исправно</dt><dd>{{ summary.working }}</dd></div>
-      <div><dt>Неисправно</dt><dd>{{ summary.broken }}</dd></div>
+      <div class="summary-total"><dt>Всего</dt><dd>{{ summary.total }}</dd></div>
+      <div class="summary-working"><dt>Исправно</dt><dd>{{ summary.working }}</dd></div>
+      <div class="summary-broken"><dt>Неисправно</dt><dd>{{ summary.broken }}</dd></div>
     </dl>
   </section>
 
-  <form method="get" action="{% url 'home' %}" role="search" aria-label="Поиск и фильтры реестра">
-    {% for field in filters %}
-      <div>
-        {{ field.label_tag }}
-        {{ field.errors }}
-        {{ field }}
-      </div>
-    {% endfor %}
-    <button type="submit">Применить</button>
-    <a href="{% url 'home' %}">Сбросить фильтры</a>
-  </form>
+  <section class="registry-panel" aria-label="Список оборудования">
+    <form class="registry-filters" method="get" action="{% url 'home' %}" role="search" aria-label="Поиск и фильтры реестра">
+      {% include "equipment/_field.html" with field=filters.q only %}
+      <details class="filter-options" open{% if filters.status.errors or filters.location.errors or filters.responsible.errors %} data-errors{% endif %}>
+        <summary>Фильтры{% if active_filter_count %} ({{ active_filter_count }}){% endif %}</summary>
+        <div class="filter-fields">
+          {% include "equipment/_field.html" with field=filters.status only %}
+          {% include "equipment/_field.html" with field=filters.location only %}
+          {% include "equipment/_field.html" with field=filters.responsible only %}
+        </div>
+      </details>
+      <button class="button button-secondary" type="submit">Применить</button>
+    </form>
 
-  <p>Найдено: {{ page.paginator.count }}</p>
-  {% if page.object_list %}
-    <table aria-label="Оборудование">
-      <thead>
-        <tr>
-          <th scope="col">Оборудование</th>
-          <th scope="col">Инвентарный номер</th>
-          <th scope="col">Местонахождение</th>
-          <th scope="col">Ответственный</th>
-          <th scope="col">Состояние</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for equipment in page %}
-          <tr>
-            <th scope="row">
-              <a href="{% url 'equipment_detail' equipment.pk %}">{{ equipment.name }}</a>
-              <br>{{ equipment.model }}
-            </th>
-            <td>{{ equipment.inventory_number }}</td>
-            <td>{{ equipment.location }}</td>
-            <td>{{ equipment.responsible }}</td>
-            <td>{{ equipment.get_status_display }}</td>
+    <div class="registry-meta">
+      <p>Найдено: {{ page.paginator.count }}</p>
+      {% if filters.q.value or active_filter_count or filters.errors %}
+        <a href="{% url 'home' %}">Сбросить фильтры</a>
+      {% endif %}
+    </div>
+
+    {% if page.object_list %}
+      <table class="equipment-table" role="table" aria-label="Оборудование">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Оборудование</th>
+            <th scope="col" role="columnheader">Состояние</th>
+            <th scope="col" role="columnheader">Инвентарный №</th>
+            <th scope="col" role="columnheader">Местонахождение</th>
+            <th scope="col" role="columnheader">Ответственный</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-
-    {% if page.has_other_pages %}
-      <nav aria-label="Страницы реестра">
-        {% if page.has_previous %}
-          <a href="{% querystring page=page.previous_page_number %}">Назад</a>
-        {% endif %}
-        <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
-        {% if page.has_next %}
-          <a href="{% querystring page=page.next_page_number %}">Далее</a>
-        {% endif %}
-      </nav>
+        </thead>
+        <tbody role="rowgroup">
+          {% for equipment in page %}
+            <tr role="row">
+              <th class="equipment-name" scope="row" role="rowheader">
+                <a href="{% url 'equipment_detail' equipment.pk %}">{{ equipment.name }}</a>
+                <span class="equipment-model">{{ equipment.model }}</span>
+              </th>
+              <td class="equipment-status" role="cell">
+                {% include "equipment/_status.html" with equipment=equipment only %}
+              </td>
+              <td class="equipment-number" role="cell">
+                <span class="mobile-label" aria-hidden="true">Инвентарный №</span>
+                <span class="inventory-id">{{ equipment.inventory_number }}</span>
+              </td>
+              <td class="equipment-location" role="cell">
+                <span class="mobile-label" aria-hidden="true">Местонахождение</span>
+                {{ equipment.location }}
+              </td>
+              <td class="equipment-owner" role="cell">
+                <span class="mobile-label" aria-hidden="true">Ответственный</span>
+                {{ equipment.responsible }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if page.has_other_pages %}
+        <nav class="pagination" aria-label="Страницы реестра">
+          {% if page.has_previous %}
+            <a class="button button-secondary" href="{% querystring page=page.previous_page_number %}">Назад</a>
+          {% endif %}
+          <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}
+            <a class="button button-secondary" href="{% querystring page=page.next_page_number %}">Далее</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% elif summary.total %}
+      <p class="empty-state">По заданным условиям ничего не найдено.</p>
+    {% else %}
+      <p class="empty-state">Добавьте первое оборудование.</p>
     {% endif %}
-  {% elif summary.total %}
-    <p>По заданным условиям ничего не найдено.</p>
-  {% else %}
-    <p>Добавьте первое оборудование.</p>
-  {% endif %}
+  </section>
 {% endblock %}
